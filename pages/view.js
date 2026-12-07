@@ -1,21 +1,11 @@
 import { useEffect, useState } from "react";
 import Head from "next/head";
-import { watchAuth, logOut, isAllowedEmail, fetchSummaries } from "../lib/firebase";
-import Login from "../components/Login";
+import { fetchSummaries } from "../lib/firebase";
 import GradeTable from "../components/GradeTable";
 
 export default function ViewPage() {
-  const [user, setUser] = useState(undefined);
   const [summaries, setSummaries] = useState({});
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const unsub = watchAuth((u) => {
-      if (u && isAllowedEmail(u.email)) setUser(u);
-      else setUser(null);
-    });
-    return unsub;
-  }, []);
 
   async function load(force) {
     setError("");
@@ -27,8 +17,8 @@ export default function ViewPage() {
   }
 
   useEffect(() => {
-    if (user) load(false);
-  }, [user]);
+    load(false);
+  }, []);
 
   return (
     <div className="container">
@@ -41,19 +31,11 @@ export default function ViewPage() {
           <h1>Grade Tracker</h1>
           <p className="subtitle">Minimum marks reported for each grade.</p>
         </div>
-        {user && (
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span className="email-tag">{user.email}</span>
-            <button className="secondary" onClick={() => load(true)}>Refresh</button>
-            <button className="secondary" onClick={logOut}>Sign out</button>
-          </div>
-        )}
+        <button className="secondary" onClick={() => load(true)}>Refresh</button>
       </div>
 
-      {user === undefined && <p>Loading…</p>}
-      {user === null && <Login />}
       {error && <p style={{ color: "#f87171" }}>{error}</p>}
-      {user && <GradeTable summaries={summaries} />}
+      <GradeTable summaries={summaries} />
     </div>
   );
 }
